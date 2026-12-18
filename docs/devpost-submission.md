@@ -4,7 +4,7 @@
 > **Live Main Site (WearGuard Desk):** `https://wearguard-desk.pages.dev/`
 > **Live Partner Site (SpareHub Catalog):** `https://sparehub-catalog.pages.dev/`
 > **Manifests:** `https://wearguard-desk.pages.dev/agent-manifest.json` · `https://sparehub-catalog.pages.dev/agent-manifest.json`
-> **Repository:** *(Public GitHub URL with MIT LICENSE)*
+> **Repository:** https://github.com/MRX0E/wearguard-agentic-web
 
 ---
 
