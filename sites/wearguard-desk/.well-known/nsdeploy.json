@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wearguard_desk",
+      "front_man": "wearguard_assistant",
+      "aliases": [
+        "wearguard_desk",
+        "wearguard_assistant"
+      ],
+      "url": "wearguard_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

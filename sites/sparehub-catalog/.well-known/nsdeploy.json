@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "sparehub_catalog",
+      "front_man": "sparehub_assistant",
+      "aliases": [
+        "sparehub_catalog",
+        "sparehub_assistant"
+      ],
+      "url": "sparehub_catalog"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

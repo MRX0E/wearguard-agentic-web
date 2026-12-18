@@ -1,0 +1,21 @@
+{
+  "name": "wearguard-agentic-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WearGuard Desk (production line wearing-parts lifespan & dispatch workbench) + SpareHub Catalog (cross-origin industrial spare-parts availability partner) for the Open Agentic Web Challenge.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"sites/sparehub-catalog/tests/*.test.mjs\" \"sites/wearguard-desk/tests/*.test.mjs\"",
+    "test:sparehub": "node --test \"sites/sparehub-catalog/tests/*.test.mjs\"",
+    "test:wearguard": "node --test \"sites/wearguard-desk/tests/*.test.mjs\"",
+    "set:origins": "node scripts/set-origins.mjs",
+    "set:origins:local": "node scripts/set-origins.mjs --local",
+    "build:networks": "node scripts/run-official-tool.mjs build",
+    "check:networks": "node scripts/run-official-tool.mjs check",
+    "serve:local": "node scripts/run-official-tool.mjs serve"
+  }
+}

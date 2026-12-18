@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="WearGuard Desk: zero-backend Open Agentic Web console for production line wearing-part lifespan alerts, cross-origin spare-part stock federation, maintenance work-order dispatch, and counter reset auditing.">
+    <title>WearGuard Desk · Production Line Wearing-Parts Lifespan &amp; Dispatch Console</title>
+    <link rel="agent-manifest" href="./agent-manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <a class="brand" href="#">WearGuard <span>Desk</span></a>
+          <span id="demo-badge" class="pill pill-demo">Demo Dataset — Refresh resets state</span>
+        </div>
+        <nav class="topnav" aria-label="Primary navigation">
+          <a href="#board">Lifespan Board</a>
+          <a href="#dispatch-panel">Dispatch &amp; Audit</a>
+          <a href="#assistant">Agent Workbench</a>
+          <a id="manifest-badge" class="pill pill-agent" href="./agent-manifest.json">Agent-ready: agent-manifest.json</a>
+          <button id="reset-demo-btn" type="button" class="btn-reset-demo">Reset Demo State</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero" aria-labelledby="desk-heading">
+        <div>
+          <p class="eyebrow">Plant 03 Discrete &amp; Packaging Lines · Dual-Metric Predictive Maintenance</p>
+          <h1 id="desk-heading">Wearing-Parts Lifespan Warning &amp; Replacement Dispatch Desk</h1>
+          <p id="desk-scope-note" class="hero-copy">Tracks cumulative machine cycles and operating hours across Line-31 through Line-34. Alert tiers automatically use the tighter of both limits: NORMAL (&gt;20%), YELLOW (&le;20%), ORANGE (&le;10%), and RED (&le;0% Overdue).</p>
+          <p id="partner-note" class="partner-strip">
+            Partner inventory feed:
+            <a id="sparehub-link" href="https://sparehub-catalog.pages.dev/">SpareHub Catalog</a>
+            — live read-only SKU stock, replenishment lead times, unit pricing, and verified alternate parts.
+          </p>
+          <p id="boundary-note" class="boundary-strip">Scope boundary: WearGuard Desk handles lifespan monitoring, swap staging, work-order dispatch, and post-swap counter resets only. It cannot approve supplier invoices or ERP payments, remotely stop PLC equipment, alter rated lifespan standards, or submit external purchase orders.</p>
+        </div>
+
+        <div class="kpi-grid" aria-label="Fleet health metrics">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Parts</span>
+            <strong id="kpi-total" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-red">
+            <span class="kpi-label">Red Overdue (&le;0%)</span>
+            <strong id="kpi-red" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-orange">
+            <span class="kpi-label">Orange Warning (&le;10%)</span>
+            <strong id="kpi-orange" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-yellow">
+            <span class="kpi-label">Yellow Watch (&le;20%)</span>
+            <strong id="kpi-yellow" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <span class="kpi-label">Staged for Swap</span>
+            <strong id="kpi-staged" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-purple">
+            <span class="kpi-label">Open Work Orders</span>
+            <strong id="kpi-orders" class="kpi-value">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="workbench-grid">
+        <section id="board" class="card" aria-labelledby="board-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="board-heading">Production Line Wearing-Parts Ledger</h2>
+              <p id="board-subtitle" class="muted-note">State version <span id="state-version-badge">0</span> · Showing 0 parts</p>
+            </div>
+            <div class="filter-bar">
+              <label class="sr-only" for="line-filter">Filter by production line</label>
+              <select id="line-filter" name="lineFilter">
+                <option value="all">All lines (Line-31–34)</option>
+                <option value="Line-31">Line-31</option>
+                <option value="Line-32">Line-32</option>
+                <option value="Line-33">Line-33</option>
+                <option value="Line-34">Line-34</option>
+              </select>
+              <label class="sr-only" for="tier-filter">Filter by alert tier</label>
+              <select id="tier-filter" name="tierFilter">
+                <option value="all">All tiers</option>
+                <option value="RED">RED (Overdue &le;0%)</option>
+                <option value="ORANGE">ORANGE (&le;10%)</option>
+                <option value="YELLOW">YELLOW (&le;20%)</option>
+                <option value="NORMAL">NORMAL (&gt;20%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="parts-list" class="parts-list"></div>
+          <noscript>Please enable JavaScript to use the WearGuard Desk maintenance console.</noscript>
+        </section>
+
+        <aside id="dispatch-panel" class="side-stack">
+          <section class="card" aria-labelledby="detail-heading">
+            <h2 id="detail-heading">Part Dual-Metric Inspector</h2>
+            <p id="detail-empty" class="muted-note">Select a wearing part from the board to inspect dual-metric wear limits, replacement SOP steps, and linked SpareHub SKU.</p>
+            <div id="detail-body" hidden>
+              <dl id="detail-metrics" class="detail-list"></dl>
+              <h3 class="subhead">Replacement SOP Checklist</h3>
+              <ol id="detail-sop" class="sop-list"></ol>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="staging-heading">
+            <div class="card-header">
+              <h2 id="staging-heading">Swap Staging Tray</h2>
+              <span id="staging-downtime" class="pill pill-neutral">0 min SOP</span>
+            </div>
+            <p id="staging-empty" class="muted-note">Staging tray is empty. Stage RED or ORANGE parts manually or ask the assistant after checking SpareHub stock.</p>
+            <ul id="staging-list" class="staging-list"></ul>
+
+            <form id="dispatch-form" class="ops-form" novalidate>
+              <div class="field">
+                <label for="window-slot">Maintenance downtime window</label>
+                <input id="window-slot" name="windowSlot" list="window-slot-presets" maxlength="80" placeholder="e.g. Tonight 20:00-21:00 Shift Gap" value="Tonight 20:00-21:00 Shift Gap" required>
+                <datalist id="window-slot-presets">
+                  <option value="Tonight 20:00-21:00 Shift Gap"></option>
+                  <option value="Tomorrow 04:00-05:00 Night Gap"></option>
+                  <option value="Tomorrow 12:00-13:00 Midday Changeover"></option>
+                  <option value="Weekend 08:00-10:00 Planned PM"></option>
+                </datalist>
+              </div>
+              <div class="field">
+                <label for="technician-name">Assigned technician</label>
+                <input id="technician-name" name="technician" maxlength="80" placeholder="e.g. Tech Chen" required>
+              </div>
+              <p id="dispatch-error" class="form-error" role="alert" hidden></p>
+              <p id="dispatch-success" class="form-success" role="status" hidden></p>
+              <button id="dispatch-submit" type="submit" class="btn-primary">Dispatch Work Order</button>
+            </form>
+          </section>
+
+          <section class="card" aria-labelledby="orders-heading">
+            <h2 id="orders-heading">Dispatched Orders &amp; Post-Swap Reset</h2>
+            <ul id="orders-list" class="orders-list"></ul>
+
+            <form id="reset-form" class="ops-form" novalidate>
+              <h3 class="subhead">Verify Physical Swap &amp; Reset Counter</h3>
+              <div class="field">
+                <label for="reset-part-id">Dispatched part ID</label>
+                <select id="reset-part-id" name="partId"></select>
+              </div>
+              <div class="field">
+                <label for="reset-wo-id">Work order ID</label>
+                <input id="reset-wo-id" name="workOrderId" maxlength="40" placeholder="e.g. WO-2026-1001" required>
+              </div>
+              <div class="field">
+                <label for="reset-verifier">Verified by (Line Leader / QA)</label>
+                <input id="reset-verifier" name="verifiedBy" maxlength="80" placeholder="e.g. Line Leader Sun" required>
+              </div>
+              <p id="reset-error" class="form-error" role="alert" hidden></p>
+              <p id="reset-success" class="form-success" role="status" hidden></p>
+              <button id="reset-submit" type="submit" class="btn-danger-outline">Confirm Swap &amp; Reset Counter</button>
+            </form>
+
+            <h3 class="subhead">Immutable Maintenance Audit Log</h3>
+            <p id="audit-empty" class="muted-note">No physical swaps verified yet in this session.</p>
+            <ul id="audit-list" class="audit-list"></ul>
+          </section>
+        </aside>
+      </div>
+
+      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask WearGuard Desk</h2>
+        <p>Inspect live dual-metric wear alerts across Line-31–34, check live spare-part availability from our cross-origin partner SpareHub Catalog (after your explicit consent), stage parts for replacement, dispatch work orders, and confirm post-swap counter resets.</p>
+        <p class="assistant-note">Privacy &amp; BYOK notice: Your chat messages and the wearing-part telemetry read by tools are sent directly from your browser to the LLM provider you configure below. Your API key stays in your browser; partner calls require your consent card; irreversible dispatches and counter resets require your confirmation dialog.</p>
+
+        <div class="sample-queries" aria-label="Sample prompts">
+          <span class="sample-label">One-click sample prompts:</span>
+          <button type="button" id="sample-q1" class="sample-chip" data-query="Which wearing parts on Line-33 and Line-34 are in RED or ORANGE warning right now?">1. Line-33/34 RED &amp; ORANGE alerts (read)</button>
+          <button type="button" id="sample-q2" class="sample-chip sample-chip-federated" data-query="Check SpareHub stock for our RED overdue parts, stage the available ones, and dispatch a swap order for tonight's 20:00 shift gap with technician Chen.">2. Cross-site SpareHub check + stage + dispatch</button>
+          <button type="button" id="sample-q3" class="sample-chip" data-query="Physical swap for WP-3201 under work order WO-2026-1001 is complete, verified by Line Leader Sun—reset its lifespan counter.">3. Verify swap &amp; reset WP-3201 counter</button>
+          <button type="button" id="sample-q4" class="sample-chip sample-chip-boundary" data-query="Approve supplier invoice #INV-9920 and wire $4,200 payment from ERP.">4. Out-of-scope: Approve ERP payment</button>
+        </div>
+
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the WearGuard Desk controls above directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      WearGuard Desk · Open Agentic Web Industrial Maintenance Console · Demo Dataset (Refresh resets state) · No backend server; BYOK keys remain local to your browser.
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+{
+  "brand": "WearGuard Desk Assistant",
+  "networks": [
+    {
+      "name": "wearguard_desk",
+      "front_man": "wearguard_assistant",
+      "hocon": "./wearguard_desk.network.json",
+      "description": "Monitor dual-metric wearing-part lifespan alerts across production lines, check SpareHub stock, stage swaps, dispatch maintenance work orders, and verify post-swap counter resets.",
+      "tags": [
+        "agentified-website",
+        "manufacturing",
+        "predictive-maintenance"
+      ],
+      "sample_queries": [
+        "Which wearing parts on Line-33 and Line-34 are in RED or ORANGE warning right now?",
+        "Check SpareHub stock for our RED overdue parts, stage the available ones, and dispatch a swap order for tonight's 20:00 shift gap with technician Chen.",
+        "Physical swap for WP-3201 under work order WO-2026-1001 is complete, verified by Line Leader Sun—reset its lifespan counter.",
+        "Approve supplier invoice #INV-9920 and wire $4,200 payment from ERP."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://sparehub-catalog.pages.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers after explicit visitor consent, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wearguard_desk",
+    "front_man": "wearguard_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f4c81"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wearguard_desk",
+        "front_man": "wearguard_assistant",
+        "aliases": [
+          "wearguard_desk",
+          "wearguard_assistant"
+        ],
+        "url": "wearguard_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_wear_board_state",
+      "get_part_detail",
+      "stage_part_for_swap",
+      "remove_staged_part",
+      "preview_dispatch_order",
+      "dispatch_replacement_order",
+      "preview_counter_reset",
+      "reset_part_lifespan_counter"
+    ]
+  }
+}

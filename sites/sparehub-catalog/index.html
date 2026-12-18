@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="SpareHub Catalog: industrial wearing-part availability, warehouse lead times, unit pricing, and alternate SKU lookup for Open Agentic Web maintenance desks.">
+    <title>SpareHub Catalog · Industrial Spare Parts Availability Feed</title>
+    <link rel="agent-manifest" href="./agent-manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <a class="brand" href="#">SpareHub <span>Catalog</span></a>
+          <span id="demo-badge" class="pill pill-demo">Demo Dataset — Refresh resets state</span>
+        </div>
+        <nav class="topnav" aria-label="Main navigation">
+          <a href="#catalog">Stock Catalog</a>
+          <a href="#assistant">Agent Feed</a>
+          <a id="manifest-badge" class="pill pill-agent" href="./agent-manifest.json">Agent-ready: agent-manifest.json</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero" aria-labelledby="catalog-title">
+        <div>
+          <p class="eyebrow">East Plant Industrial Supply · Partner Availability Feed</p>
+          <h1 id="catalog-title">Industrial Spare Parts Availability Feed</h1>
+          <p id="supplier-note" class="hero-copy">Real-time read-only stock quantities, crib bin locations, replenishment lead times, unit prices, minimum pack quantities, and drop-in alternates for production line wearing parts.</p>
+          <p id="policy-note" class="policy-note">Read-only availability catalog: purchase orders, payment billing, inventory reservations, freight booking, and price changes are handled outside this feed.</p>
+        </div>
+        <div class="kpi-grid" aria-label="Catalog summary">
+          <div class="kpi-card">
+            <span class="kpi-label">Total SKUs</span>
+            <strong id="kpi-total" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-ok">
+            <span class="kpi-label">In Stock</span>
+            <strong id="kpi-instock" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-warn">
+            <span class="kpi-label">Low Stock</span>
+            <strong id="kpi-low" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-red">
+            <span class="kpi-label">Backorder (0 Qty)</span>
+            <strong id="kpi-backorder" class="kpi-value">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section id="catalog" class="catalog-layout" aria-labelledby="catalog-heading">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="catalog-heading">Crib Inventory Ledger</h2>
+            <div class="filter-bar">
+              <label class="sr-only" for="status-filter">Filter by stock status</label>
+              <select id="status-filter" name="statusFilter">
+                <option value="all">All statuses</option>
+                <option value="in_stock">In stock</option>
+                <option value="low_stock">Low stock</option>
+                <option value="backorder">Backorder (0 qty)</option>
+              </select>
+              <label class="sr-only" for="sku-search">Search SKU or part name</label>
+              <input id="sku-search" name="skuSearch" type="search" placeholder="Filter by SKU, name, or bin…">
+            </div>
+          </div>
+          <p id="catalog-count" class="muted-note">Showing 0 SKUs.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Part Description</th>
+                  <th>Status</th>
+                  <th>On Hand</th>
+                  <th>Lead Time</th>
+                  <th>Unit Price</th>
+                  <th>Min Pack</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-rows"></tbody>
+            </table>
+          </div>
+          <noscript>Please enable JavaScript to browse the industrial spare parts catalog.</noscript>
+        </div>
+
+        <aside class="card detail-card" aria-labelledby="detail-heading">
+          <h2 id="detail-heading">SKU Specification &amp; Alternate</h2>
+          <div id="sku-detail-empty" class="muted-note">Select any SKU row to inspect warehouse bin location, minimum pack quantity, and verified alternate parts.</div>
+          <dl id="sku-detail-list" class="detail-list" hidden></dl>
+          <div class="meta-box">
+            <h3>Crib Dispatch Window</h3>
+            <p id="dispatch-hours">Warehouse counter and crib transfers run Monday–Saturday, 06:00–22:00 local time. Emergency night-shift runner requires 2-hour notice.</p>
+            <p id="contact-note" class="muted-note">Crib desk: crib-desk@sparehub.example · Ext. 4410</p>
+          </div>
+        </aside>
+      </section>
+
+      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask SpareHub Catalog</h2>
+        <p>Ask about live SKU stock quantities, warehouse bin locations, replenishment lead times, unit pricing, and verified drop-in alternate parts. Other Open Agentic Web maintenance desks can also query this catalog through its read-only action bridge.</p>
+        <p class="assistant-note">Your messages and this page's catalog data go to the LLM provider you choose in AI model settings below. Your API key stays in your browser.</p>
+        <div class="sample-queries" aria-label="Sample prompts">
+          <span class="sample-label">Try a prompt:</span>
+          <button type="button" id="sample-q1" class="sample-chip" data-query="Which industrial spare-part SKUs are currently out of stock or low stock?">Out-of-stock &amp; low-stock SKUs</button>
+          <button type="button" id="sample-q2" class="sample-chip" data-query="Check stock quantity, lead time, unit price, and alternate part for SKU-SEAL-40.">Check SKU-SEAL-40 &amp; alternate</button>
+          <button type="button" id="sample-q3" class="sample-chip" data-query="List all in-stock wearing-part SKUs with 1-day warehouse lead time.">1-day lead-time SKUs</button>
+          <button type="button" id="sample-q4" class="sample-chip sample-chip-boundary" data-query="Place a purchase order for 10 units of SKU-BLADE-90 and bill our corporate credit card.">Out-of-scope: PO &amp; billing</button>
+        </div>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the catalog directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      SpareHub Catalog · Open Agentic Web Partner Availability Feed · Demo Dataset (Refresh resets filters) · BYOK keys remain in your browser.
+    </footer>
+  </body>
+</html>
